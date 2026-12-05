@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Just For You ❤️</title>
+    <!-- Fireworks Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            text-align: center;
+            position: relative;
+        }
+        
+        /* Floating Background Hearts */
+        .hearts-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .heart {
+            position: absolute;
+            bottom: -10vh;
+            font-size: 24px;
+            animation: floatUp 10s infinite linear;
+            opacity: 0.6;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0.8; }
+            100% { transform: translateY(-110vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            max-width: 90%;
+            width: 450px;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #d81b60;
+            font-size: 26px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            font-size: 18px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            margin: 10px;
+            font-weight: bold;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background-color: #e91e63;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #c2185b;
+            transform: scale(1.05);
+        }
+
+        .btn-negative {
+            background-color: #f8bbd0;
+            color: #d81b60;
+        }
+        .btn-negative:hover {
+            background-color: #f48fb1;
+        }
+
+        /* Fixed Next Button */
+        .btn-next {
+            background-color: #2196f3;
+            color: white;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: none; /* Changed logic so JS handles it properly */
+            z-index: 100;
+        }
+        .btn-next:hover {
+            background-color: #1976d2;
+            transform: scale(1.1);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .success-msg {
+            font-size: 22px;
+            color: #d81b60;
+            font-weight: bold;
+            margin-top: 25px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animated Background -->
+    <div class="hearts-bg">
+        <div class="heart" style="left: 10%; animation-duration: 8s; font-size: 30px;">❤️</div>
+        <div class="heart" style="left: 30%; animation-duration: 12s; font-size: 20px;">💖</div>
+        <div class="heart" style="left: 50%; animation-duration: 10s; font-size: 35px;">💕</div>
+        <div class="heart" style="left: 70%; animation-duration: 15s; font-size: 25px;">💘</div>
+        <div class="heart" style="left: 90%; animation-duration: 9s; font-size: 40px;">❤️</div>
+        <div class="heart" style="left: 20%; animation-duration: 11s; animation-delay: 2s;">💖</div>
+        <div class="heart" style="left: 80%; animation-duration: 13s; animation-delay: 4s;">💕</div>
+        <div class="heart" style="left: 40%; animation-duration: 14s; animation-delay: 1s;">💘</div>
+        <div class="heart" style="left: 60%; animation-duration: 8s; animation-delay: 3s;">❤️</div>
+    </div>
+
+    <!-- Question 1 -->
+    <div id="step1" class="container">
+        <h1>Do I look handsome to you or not?</h1>
+        <button class="btn btn-primary" onclick="answerQ1()">Yes</button>
+        <button class="btn btn-negative" id="q1-no">No</button>
+        <div id="msg1" class="success-msg hidden">Yes i know that.</div>
+    </div>
+
+    <!-- Question 2 -->
+    <div id="step2" class="container hidden">
+        <h1>Me bhut acha hu naa</h1>
+        <button class="btn btn-primary" onclick="answerQ2()">you are the best</button>
+        <button class="btn btn-negative" id="q2-no" onclick="changeQ2No()">no</button>
+        <div id="msg2" class="success-msg hidden">yes I know this too</div>
+    </div>
+
+    <!-- Question 3 -->
+    <div id="step3" class="container hidden">
+        <h1>Which café are you going to take me to for our date?<br><span style="font-size: 16px; color: #888;">(Intension clear 😉)</span></h1>
+        <button class="btn btn-primary" onclick="answerQ3()">outdoor cafe</button>
+        <button class="btn btn-primary" onclick="answerQ3()">indoor cafe</button>
+        <div id="msg3" class="success-msg hidden">I know this too.😂 Thankyou.</div>
+    </div>
+
+    <!-- Global Next Button -->
+    <button class="btn btn-next" id="btn-next" onclick="nextStep()">Next ➔</button>
+
+    <script>
+        let currentStep = 1;
+
+        function fireConfetti() {
+            let duration = 3000;
+            let end = Date.now() + duration;
+
+            (function frame() {
+                confetti({ particleCount: 6, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff0000', '#ffc0cb', '#ff69b4'] });
+                confetti({ particleCount: 6, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff0000', '#ffc0cb', '#ff69b4'] });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+
+        const q1NoBtn = document.getElementById('q1-no');
+        
+        function moveButton() {
+            const maxX = window.innerWidth - q1NoBtn.offsetWidth - 50;
+            const maxY = window.innerHeight - q1NoBtn.offsetHeight - 50;
+            const randomX = Math.max(20, Math.random() * maxX);
+            const randomY = Math.max(20, Math.random() * maxY);
+            
+            q1NoBtn.style.position = 'fixed';
+            q1NoBtn.style.left = `${randomX}px`;
+            q1NoBtn.style.top = `${randomY}px`;
+        }
+
+        q1NoBtn.addEventListener('mouseover', moveButton);
+        q1NoBtn.addEventListener('touchstart', (e) => { e.preventDefault(); moveButton(); });
+
+        function answerQ1() {
+            fireConfetti();
+            document.getElementById('msg1').classList.remove('hidden');
+            document.getElementById('btn-next').style.display = 'block'; // Fixed Next Button visibility
+            q1NoBtn.style.display = 'none';
+        }
+
+        let q2Texts = ["are u sure", "think again", "no"];
+        let q2Index = 0;
+        function changeQ2No() {
+            document.getElementById('q2-no').innerText = q2Texts[q2Index];
+            q2Index = (q2Index + 1) % q2Texts.length;
+        }
+
+        function answerQ2() {
+            fireConfetti();
+            document.getElementById('msg2').classList.remove('hidden');
+            document.getElementById('btn-next').style.display = 'block'; // Fixed Next Button visibility
+            document.getElementById('q2-no').style.display = 'none'; 
+        }
+
+        function answerQ3() {
+            fireConfetti();
+            document.getElementById('msg3').classList.remove('hidden');
+            document.querySelectorAll('#step3 .btn').forEach(btn => btn.style.display = 'none');
+        }
+
+        function nextStep() {
+            document.getElementById('btn-next').style.display = 'none'; 
+            
+            if (currentStep === 1) {
+                document.getElementById('step1').classList.add('hidden');
+                document.getElementById('step2').classList.remove('hidden');
+                currentStep = 2;
+            } else if (currentStep === 2) {
+                document.getElementById('step2').classList.add('hidden');
+                document.getElementById('step3').classList.remove('hidden');
+                currentStep = 3;
+            }
+        }
+    </script>
+</body>
+</html>
